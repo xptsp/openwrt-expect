@@ -37,9 +37,20 @@ define Package/expect/description
   to control another program and interact with it.
 endef
 
+PKG_BUILD_DEPENDS:=tcl
+
+define Build/Prepare
+        $(call Build/Prepare/Default)
+        if [ ! -f "$(BUILD_DIR)/tcl8.6.14/generic/tclInt.h" ]; then \
+                mkdir -p "$(BUILD_DIR)/tcl8.6.14"; \
+                tar -xaf $(DL_DIR)/tcl8.6.14* -C "$(BUILD_DIR)/tcl8.6.14" --strip-components=1; \
+        fi
+endef
+
 CONFIGURE_ARGS += \
-	--with-tcl="$(STAGING_DIR)/usr/lib" \
-	--with-tclinclude="$(STAGING_DIR)/usr/include"
+        --with-tcl="$(STAGING_DIR)/usr/lib" \
+        --with-tclinclude="$(STAGING_DIR)/usr/include" \
+        --enable-shared
 
 define Package/expect/install
 	$(INSTALL_DIR) $(1)/usr/bin
